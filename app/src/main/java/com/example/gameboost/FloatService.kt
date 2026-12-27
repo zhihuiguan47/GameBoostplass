@@ -22,34 +22,22 @@ class FloatService : Service() {
 
     override fun onCreate() {
         super.onCreate()
-        // Android 8+ 用 startForegroundService 启动后必须尽快调用 startForeground，否则崩溃
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                // Android 14+(API34) 前台服务必须声明类型，specialUse 需与 manifest 一致
-                startForeground(
-                    NOTIF_ID,
-                    buildNotification(),
-                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                )
+                startForeground(NOTIF_ID, buildNotification(), (1 shl 30))
             } else {
                 startForeground(NOTIF_ID, buildNotification())
             }
         } catch (e: Exception) {
-            // 前台服务启动失败时不让服务整体崩溃
         }
         windowManager = getSystemService(Context.WINDOW_SERVICE) as WindowManager
         showFloat()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        // 兜底：确保前台服务已注册，避免启动竞态导致 Unable to create service
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(
-                    NOTIF_ID,
-                    buildNotification(),
-                    android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
-                )
+                startForeground(NOTIF_ID, buildNotification(), (1 shl 30))
             } else {
                 startForeground(NOTIF_ID, buildNotification())
             }
@@ -104,7 +92,6 @@ class FloatService : Service() {
             windowManager?.addView(tv, params)
             floatView = tv
         } catch (e: Exception) {
-            // 无悬浮窗权限时忽略
         }
     }
 
@@ -123,12 +110,6 @@ class FloatService : Service() {
             else
                 ctx.startService(intent)
         }
-
-        fun stop(ctx: Context) {
-            ctx.stopService(Intent(ctx, FloatService::class.java))
-        }
-    }
-}
 
         fun stop(ctx: Context) {
             ctx.stopService(Intent(ctx, FloatService::class.java))
