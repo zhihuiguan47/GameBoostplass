@@ -37,8 +37,3 @@
 
     </application>
 </manifest>
-
-            android:foregroundServiceType="specialUse" />
-
-    </application>
-</manifest>
